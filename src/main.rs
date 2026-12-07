@@ -1,11 +1,15 @@
+mod action;
 mod app;
+mod editor;
+mod keymap;
+mod mode;
 mod model;
 mod ui;
 
 use std::time::Duration;
 
 use anyhow::Result;
-use crossterm::event::{self, Event, KeyCode, KeyEventKind};
+use crossterm::event::{self, Event, KeyEventKind};
 use ratatui::DefaultTerminal;
 
 use crate::{
@@ -23,21 +27,19 @@ fn main() -> Result<()> {
 fn run(terminal: &mut DefaultTerminal) -> Result<()> {
     let mut app = App::new(sample_notes());
 
-    loop {
+    while !app.should_quit {
         terminal.draw(|frame| ui::draw(frame, &app))?;
 
         if event::poll(Duration::from_millis(250))?
             && let Event::Key(key) = event::read()?
             && key.kind == KeyEventKind::Press
+            && let Some(action) = keymap::map(&app.mode, key)
         {
-            match key.code {
-                KeyCode::Char('q') => return Ok(()),
-                KeyCode::Char('j') | KeyCode::Down => app.select_next(),
-                KeyCode::Char('k') | KeyCode::Up => app.select_previous(),
-                _ => {}
-            }
+            app.update(action);
         }
     }
+
+    Ok(())
 }
 
 fn sample_notes() -> Vec<Note> {

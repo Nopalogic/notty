@@ -8,7 +8,7 @@ use ratatui::{
     widgets::{Block, List, ListItem, ListState},
 };
 
-use crate::app::App;
+use crate::{app::App, mode::Focus};
 
 /// Renders the note list with the current selection highlighted.
 pub fn render(frame: &mut Frame, app: &App, area: Rect) {
@@ -29,7 +29,11 @@ pub fn render(frame: &mut Frame, app: &App, area: Rect) {
         .collect();
 
     let list = List::new(items)
-        .block(Block::bordered().title("Notes"))
+        .block(
+            Block::bordered()
+                .title("Notes")
+                .border_style(super::border_style(app.focus == Focus::NoteList)),
+        )
         .highlight_style(Style::default().add_modifier(Modifier::REVERSED))
         .highlight_symbol("> ");
 

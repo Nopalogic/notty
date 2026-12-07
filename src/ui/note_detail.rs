@@ -6,7 +6,7 @@ use ratatui::{
     widgets::{Block, List, ListItem, Paragraph, Wrap},
 };
 
-use crate::app::App;
+use crate::{app::App, mode::Focus};
 
 /// Renders the selected note's body (top) and todos (bottom).
 pub fn render(frame: &mut Frame, app: &App, body_area: Rect, todos_area: Rect) {
@@ -19,7 +19,11 @@ pub fn render(frame: &mut Frame, app: &App, body_area: Rect, todos_area: Rect) {
     };
 
     let body = Paragraph::new(note.body.as_str())
-        .block(Block::bordered().title(note.title.as_str()))
+        .block(
+            Block::bordered()
+                .title(note.title.as_str())
+                .border_style(super::border_style(app.focus == Focus::Body)),
+        )
         .wrap(Wrap { trim: true });
     frame.render_widget(body, body_area);
 
@@ -39,6 +43,10 @@ pub fn render(frame: &mut Frame, app: &App, body_area: Rect, todos_area: Rect) {
         })
         .collect();
 
-    let list = List::new(items).block(Block::bordered().title(title));
+    let list = List::new(items).block(
+        Block::bordered()
+            .title(title)
+            .border_style(super::border_style(app.focus == Focus::Todos)),
+    );
     frame.render_widget(list, todos_area);
 }
